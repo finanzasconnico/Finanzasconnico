@@ -70,15 +70,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 <section class="q"><h2 id="txtT"></h2><p class="sub">Opcional. Contala corta.</p><textarea id="txt" maxlength="500"></textarea></section>
 <p class="msg" id="err"></p>
 <button id="go">Enviar mi voto</button>
-<p class="sub" style="text-align:center;margin-top:14px"><a href="#resultados" id="verRes" style="color:inherit">Ya voté, ver resultados</a></p>
 </main>
 
 <main id="resultados" class="hide">
 <p class="sub" id="gSum" style="text-align:center"></p>
 <div class="res" id="gRes"></div>
 <button class="ghost" id="reload">Actualizar resultados</button>
-<p class="sub" style="text-align:center;margin-top:14px"><a href="#votar" id="irVotar" style="color:inherit">Volver a la votación</a></p>
 </main>
+
+<main id="gracias" class="hide" style="text-align:center"><h2>¡Voto registrado!</h2><p class="sub">Los resultados se revelan en la entrega de premios. No le cuentes a nadie lo que votaste.</p></main>
 
 <main id="fallo" class="hide"><p class="msg" id="falloMsg" style="text-align:center"></p><button id="retry">Reintentar</button></main>
 
@@ -86,14 +86,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 
 <script>
 {
-const SB='https://ngwrtivemyjueiysqqum.supabase.co',KEY='sb_publishable_h9o1OfHVh1MnTEtNfg4RVw_Rz-qdZZq',ENC=new URLSearchParams(location.search).get('e')||'cocon2026';
+const SB='https://ngwrtivemyjueiysqqum.supabase.co',KEY='sb_publishable_h9o1OfHVh1MnTEtNfg4RVw_Rz-qdZZq',Q=new URLSearchParams(location.search),ENC=Q.get('e')||'cocon2026',ADMIN=Q.get('r');
 const H={apikey:KEY,'Content-Type':'application/json'};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let C=null;
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'error');return j};
-const view=v=>{['votar','resultados','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
+const view=v=>{['votar','resultados','gracias','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
 const fail=m=>{$('falloMsg').textContent=m;view('fallo')};
 const pick=i=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r?r.value:''};
 const prog=()=>{let n=0;C.puestos.forEach((_,i)=>{const d=!!pick(i);n+=d;$('s'+i).classList.toggle('done',d)});$('fill').style.width=(n/C.puestos.length*100)+'%';$('cnt').textContent=n+' / '+C.puestos.length};
@@ -104,16 +104,16 @@ $('qs').innerHTML=C.puestos.map((p,i)=>`<section class="q" id="s${i}"><h2>${i+1}
 $('txtT').textContent=(C.puestos.length+1)+'. '+C.texto;prog()};
 
 const renderRes=R=>{
-const n=R.votos;$('gSum').textContent=n+(n===1?' voto':' votos')+' hasta ahora'+(R.votaron.length?': votaron '+R.votaron.join(', ')+'.':'.');
+const n=R.votos;$('gSum').textContent=n+(n===1?' voto':' votos')+' hasta ahora'+(R.votaron.length?'. Votaron: '+R.votaron.join(', ')+'.':'.');
 $('gRes').innerHTML=C.puestos.map((p,i)=>{const c=R.conteo[i]||{};const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);const max=top.length?top[0][1]:0;const w=top.filter(e=>e[1]===max).map(e=>e[0]);
-return `<div class="row"><b>${i+1}. ${esc(p[0])}</b><div class="win">${max?(w.length>1?'Empate: ':'Va ganando: ')+esc(w.join(', ')):'Sin votos'}</div><div class="bars">${top.slice(0,5).map(e=>`<div><i style="width:${e[1]/Math.max(n,1)*60}%"></i>${esc(e[0])} · ${e[1]}</div>`).join('')}</div></div>`}).join('')+
+return `<div class="row"><b>${i+1}. ${esc(p[0])}</b><div class="win">${max?(w.length>1?'Empate: ':'Gana: ')+esc(w.join(', ')):'Sin votos'}</div><div class="bars">${top.slice(0,5).map(e=>`<div><i style="width:${e[1]/Math.max(n,1)*60}%"></i>${esc(e[0])} · ${e[1]}</div>`).join('')}</div></div>`}).join('')+
 `<div class="row"><b>${esc(C.texto)}</b>${R.anecdotas.length?R.anecdotas.map(x=>`<div style="margin-top:6px">${esc(x)}</div>`).join(''):'<div>Todavía nadie contó ninguna.</div>'}</div>`};
 
-const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{renderRes(await rpc('premios_resultados',{p_encuesta:ENC}))}catch(e){$('gSum').textContent='No se pudieron cargar los resultados. Tocá Actualizar.'}};
+const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{renderRes(await rpc('premios_resultados_admin',{p_encuesta:ENC,p_clave:ADMIN}))}catch(e){$('gSum').textContent=/clave/.test(e.message)?'Este link de resultados no es válido.':'No se pudieron cargar los resultados. Tocá Actualizar.'}};
 
-const route=()=>{if(!C)return;const r=location.hash==='#resultados'||(location.hash!=='#votar'&&ls.get('votado_'+ENC));
-$('intro').textContent=r?'Así viene la votación.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';
-view(r?'resultados':'votar');if(r)loadRes()};
+const route=()=>{if(!C)return;
+if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');loadRes();return}
+const g=ls.get('votado_'+ENC);$('intro').textContent=g?'Ya votaste. Gracias.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';view(g?'gracias':'votar')};
 
 const boot=async()=>{$('intro').textContent='Cargando…';
 try{const r=await fetch(SB+'/rest/v1/premios_config?id=eq.'+encodeURIComponent(ENC)+'&select=*',{headers:H});const j=await r.json();if(!r.ok||!j.length)throw 0;C=j[0]}
@@ -130,7 +130,7 @@ if(falta.length){$('err').textContent='Te falta votar en: '+falta.map(i=>i+1).jo
 const resp={};C.puestos.forEach((_,i)=>resp[i]=pick(i));
 $('err').textContent='';$('go').disabled=true;$('go').textContent='Enviando…';
 try{const R=await rpc('premios_votar',{p_encuesta:ENC,p_votante:yo,p_respuestas:resp,p_anecdota:$('txt').value.trim()});
-ls.set('votado_'+ENC,'1');$('go').disabled=false;$('go').textContent='Enviar mi voto';history.replaceState(null,'','#resultados');$('intro').textContent='¡Voto registrado! Así viene la votación.';view('resultados');renderRes(R);scrollTo(0,0)}
+ls.set('votado_'+ENC,'1');$('go').disabled=false;$('go').textContent='Enviar mi voto';$('intro').textContent='Ya votaste. Gracias.';view('gracias');scrollTo(0,0)}
 catch(e){$('go').disabled=false;$('go').textContent='Enviar mi voto';
 $('err').textContent=/ya voto/.test(e.message)?yo+' ya votó. Cada uno vota una sola vez.':/cerrada/.test(e.message)?'La votación está cerrada.':'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}});
 $('reload').addEventListener('click',loadRes);$('retry').addEventListener('click',boot);
