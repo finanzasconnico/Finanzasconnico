@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Premios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#1a0710);--card:light-dark(#ffffff,#2a0d19);--ink:light-dark(#2a0a16,#fbeee0);--mut:light-dark(#7a5a63,#c9a9b2);--wine:#6d1432;--gold:#e7b54a;--line:light-dark(#ecdccf,#4a1c2c);--pick:#6d1432;--pickInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--wine);color:#fff;padding:36px 16px 28px;text-align:center;position:relative;overflow:hidden}
+header svg{width:84px;height:84px;display:block;margin:0 auto 8px}
+h1{font:900 clamp(34px,9vw,52px)/1.05 Fraunces,Georgia,serif;margin:0;color:var(--gold)}
+header p{margin:10px auto 0;max-width:34em;color:#f6dfe6}
+nav{display:flex;gap:8px;justify-content:center;margin-top:18px}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:99px;border:1px solid #ffffff55;font-weight:600}
+nav a.on{background:var(--gold);color:#2a0a16;border-color:var(--gold)}
+main{max-width:760px;margin:0 auto;padding:16px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:12px}
+.track{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--gold);transition:width .25s}
+.bar span{font-weight:700;font-size:14px;white-space:nowrap}
+section.q{scroll-margin-top:44px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+section.q.done{border-color:var(--gold)}
+h2{font:700 21px/1.2 Fraunces,Georgia,serif;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer}
+.chips input:checked+span{background:var(--pick);color:var(--pickInk);border-color:var(--pick)}
+.chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+select,textarea,input[type=text]{width:100%;font:16px Figtree,system-ui,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px}
+button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--wine);color:#fff;font:700 18px Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none;margin-top:10px}
+.btn.wa{background:#1f9d55}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:16px}
+button:disabled{opacity:.45}
+.msg{color:#c2264b;font-weight:600;min-height:1.5em;margin:8px 0}
+#done{display:none;text-align:center}
+#done pre{text-align:left;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+.res{display:grid;gap:10px;margin-top:14px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row b{display:block;font:700 17px Fraunces,Georgia,serif}
+.win{color:var(--wine);font-weight:700;font-size:18px}
+:root[data-theme=dark] .win{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .win{color:var(--gold)}}
+.bars div{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px}
+.bars i{display:block;height:8px;border-radius:99px;background:var(--gold)}
+.hide{display:none}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14h40v18a20 20 0 0 1-40 0z" fill="#e7b54a"/><path d="M30 20H18a12 12 0 0 0 12 16M70 20h12a12 12 0 0 1-12 16" fill="none" stroke="#e7b54a" stroke-width="5"/><rect x="45" y="52" width="10" height="16" fill="#e7b54a"/><rect x="32" y="68" width="36" height="10" rx="3" fill="#e7b54a"/><rect x="26" y="78" width="48" height="10" rx="3" fill="#c99632"/><circle cx="50" cy="28" r="6" fill="#fff6"/></svg>
+<h1 id="title">Premios</h1>
+<p id="intro">Cargando…</p>
+</header>
+
+<main id="votar" class="hide">
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="cnt"></span></div>
+<section class="q"><h2>¿Quién sos?</h2><p class="sub">Cada uno vota una sola vez.</p><select id="yo"><option value="">Elegí tu nombre</option></select></section>
+<div id="qs"></div>
+<section class="q"><h2 id="txtT"></h2><p class="sub">Opcional. Contala corta.</p><textarea id="txt" maxlength="500"></textarea></section>
+<p class="msg" id="err"></p>
+<button id="go">Enviar mi voto</button>
+<p class="sub" style="text-align:center;margin-top:14px"><a href="#resultados" id="verRes" style="color:inherit">Ya voté, ver resultados</a></p>
+</main>
+
+<main id="resultados" class="hide">
+<p class="sub" id="gSum" style="text-align:center"></p>
+<div class="res" id="gRes"></div>
+<button class="ghost" id="reload">Actualizar resultados</button>
+<p class="sub" style="text-align:center;margin-top:14px"><a href="#votar" id="irVotar" style="color:inherit">Volver a la votación</a></p>
+</main>
+
+<main id="fallo" class="hide"><p class="msg" id="falloMsg" style="text-align:center"></p><button id="retry">Reintentar</button></main>
+
+<footer id="foot"></footer>
+
+<script>
+{
+const SB='https://ngwrtivemyjueiysqqum.supabase.co',KEY='sb_publishable_h9o1OfHVh1MnTEtNfg4RVw_Rz-qdZZq',ENC=new URLSearchParams(location.search).get('e')||'cocon2026';
+const H={apikey:KEY,'Content-Type':'application/json'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let C=null;
+const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'error');return j};
+const view=v=>{['votar','resultados','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
+const fail=m=>{$('falloMsg').textContent=m;view('fallo')};
+const pick=i=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r?r.value:''};
+const prog=()=>{let n=0;C.puestos.forEach((_,i)=>{const d=!!pick(i);n+=d;$('s'+i).classList.toggle('done',d)});$('fill').style.width=(n/C.puestos.length*100)+'%';$('cnt').textContent=n+' / '+C.puestos.length};
+
+const renderVote=()=>{
+$('yo').innerHTML='<option value="">Elegí tu nombre</option>'+C.amigos.map(a=>`<option>${esc(a)}</option>`).join('');
+$('qs').innerHTML=C.puestos.map((p,i)=>`<section class="q" id="s${i}"><h2>${i+1}. ${esc(p[0])}</h2><p class="sub">${esc(p[1])||'&nbsp;'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="p${i}" id="p${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`).join('');
+$('txtT').textContent=(C.puestos.length+1)+'. '+C.texto;prog()};
+
+const renderRes=R=>{
+const n=R.votos;$('gSum').textContent=n+(n===1?' voto':' votos')+' hasta ahora'+(R.votaron.length?': votaron '+R.votaron.join(', ')+'.':'.');
+$('gRes').innerHTML=C.puestos.map((p,i)=>{const c=R.conteo[i]||{};const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);const max=top.length?top[0][1]:0;const w=top.filter(e=>e[1]===max).map(e=>e[0]);
+return `<div class="row"><b>${i+1}. ${esc(p[0])}</b><div class="win">${max?(w.length>1?'Empate: ':'Va ganando: ')+esc(w.join(', ')):'Sin votos'}</div><div class="bars">${top.slice(0,5).map(e=>`<div><i style="width:${e[1]/Math.max(n,1)*60}%"></i>${esc(e[0])} · ${e[1]}</div>`).join('')}</div></div>`}).join('')+
+`<div class="row"><b>${esc(C.texto)}</b>${R.anecdotas.length?R.anecdotas.map(x=>`<div style="margin-top:6px">${esc(x)}</div>`).join(''):'<div>Todavía nadie contó ninguna.</div>'}</div>`};
+
+const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{renderRes(await rpc('premios_resultados',{p_encuesta:ENC}))}catch(e){$('gSum').textContent='No se pudieron cargar los resultados. Tocá Actualizar.'}};
+
+const route=()=>{if(!C)return;const r=location.hash==='#resultados'||(location.hash!=='#votar'&&ls.get('votado_'+ENC));
+$('intro').textContent=r?'Así viene la votación.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';
+view(r?'resultados':'votar');if(r)loadRes()};
+
+const boot=async()=>{$('intro').textContent='Cargando…';
+try{const r=await fetch(SB+'/rest/v1/premios_config?id=eq.'+encodeURIComponent(ENC)+'&select=*',{headers:H});const j=await r.json();if(!r.ok||!j.length)throw 0;C=j[0]}
+catch(e){$('intro').textContent='';fail('No se pudo cargar la votación. Revisá tu conexión y reintentá.');return}
+document.title=C.titulo;$('title').textContent=C.titulo;$('foot').textContent=C.titulo;
+if(!C.abierta){$('go').disabled=true;$('go').textContent='La votación está cerrada'}
+renderVote();route()};
+
+document.addEventListener('change',e=>{if(C&&e.target.name&&e.target.name[0]==='p'){prog();const i=+e.target.name.slice(1);const nx=$('s'+(i+1));if(nx&&!pick(i+1))setTimeout(()=>nx.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),150)}});
+$('go').addEventListener('click',async()=>{
+const yo=$('yo').value;const falta=C.puestos.map((_,i)=>i).filter(i=>!pick(i));
+if(!yo){$('err').textContent='Elegí tu nombre arriba.';$('yo').scrollIntoView({block:'center'});return}
+if(falta.length){$('err').textContent='Te falta votar en: '+falta.map(i=>i+1).join(', ');$('s'+falta[0]).scrollIntoView({block:'start'});return}
+const resp={};C.puestos.forEach((_,i)=>resp[i]=pick(i));
+$('err').textContent='';$('go').disabled=true;$('go').textContent='Enviando…';
+try{const R=await rpc('premios_votar',{p_encuesta:ENC,p_votante:yo,p_respuestas:resp,p_anecdota:$('txt').value.trim()});
+ls.set('votado_'+ENC,'1');$('go').disabled=false;$('go').textContent='Enviar mi voto';history.replaceState(null,'','#resultados');$('intro').textContent='¡Voto registrado! Así viene la votación.';view('resultados');renderRes(R);scrollTo(0,0)}
+catch(e){$('go').disabled=false;$('go').textContent='Enviar mi voto';
+$('err').textContent=/ya voto/.test(e.message)?yo+' ya votó. Cada uno vota una sola vez.':/cerrada/.test(e.message)?'La votación está cerrada.':'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}});
+$('reload').addEventListener('click',loadRes);$('retry').addEventListener('click',boot);
+addEventListener('hashchange',route);boot();
+}
+</script>
+</body>
+</html>
