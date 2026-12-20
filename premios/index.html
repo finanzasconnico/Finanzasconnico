@@ -123,6 +123,7 @@ const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{rende
 
 const route=()=>{if(!C)return;
 if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');loadRes();return}
+if(location.hash==='#nuevas'){openNew(ls.get('yo_'+ENC)||'');return}
 const g=ls.get('votado_'+ENC);$('intro').textContent=g?'Ya votaste. Gracias.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';view(g?'gracias':'votar')};
 
 const boot=async()=>{$('intro').textContent='Cargando…';
