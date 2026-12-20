@@ -33,6 +33,7 @@ h2{font:700 21px/1.2 Fraunces,Georgia,serif;margin:0}
 .chips input{position:absolute;opacity:0;inset:0}
 .chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer}
 .chips input:checked+span{background:var(--pick);color:var(--pickInk);border-color:var(--pick)}
+.chips input:disabled+span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
 select,textarea,input[type=text]{width:100%;font:16px Figtree,system-ui,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:90px}
@@ -78,7 +79,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 <button class="ghost" id="reload">Actualizar resultados</button>
 </main>
 
-<main id="gracias" class="hide" style="text-align:center"><h2>¡Voto registrado!</h2><p class="sub">Los resultados se revelan en la entrega de premios. No le cuentes a nadie lo que votaste.</p></main>
+<main id="gracias" class="hide"><div style="text-align:center"><h2>¡Voto registrado!</h2><p class="sub">Los resultados se revelan en la entrega de premios. No le cuentes a nadie lo que votaste.</p></div>
+<section class="q"><h2>¿Hay preguntas nuevas?</h2><p class="sub">Si se agregó algún premio después de que votaste, respondelo acá. Lo que ya votaste no cambia.</p><button id="toNew">Responder preguntas nuevas</button></section></main>
+
+<main id="completar" class="hide">
+<section class="q"><h2>¿Quién sos?</h2><p class="sub">Elegí tu nombre para ver qué te falta votar.</p><select id="yo2"><option value="">Elegí tu nombre</option></select><button id="seguir">Seguir</button></section>
+<div id="qs2"></div>
+<p class="msg" id="err2"></p>
+<button id="go2" class="hide">Enviar</button>
+</main>
 
 <main id="fallo" class="hide"><p class="msg" id="falloMsg" style="text-align:center"></p><button id="retry">Reintentar</button></main>
 
@@ -93,7 +102,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let C=null;
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'error');return j};
-const view=v=>{['votar','resultados','gracias','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
+const view=v=>{['votar','resultados','gracias','completar','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
 const fail=m=>{$('falloMsg').textContent=m;view('fallo')};
 const pick=i=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r?r.value:''};
 const prog=()=>{let n=0;C.puestos.forEach((_,i)=>{const d=!!pick(i);n+=d;$('s'+i).classList.toggle('done',d)});$('fill').style.width=(n/C.puestos.length*100)+'%';$('cnt').textContent=n+' / '+C.puestos.length};
@@ -101,7 +110,8 @@ const prog=()=>{let n=0;C.puestos.forEach((_,i)=>{const d=!!pick(i);n+=d;$('s'+i
 const renderVote=()=>{
 $('yo').innerHTML='<option value="">Elegí tu nombre</option>'+C.amigos.map(a=>`<option>${esc(a)}</option>`).join('');
 $('qs').innerHTML=C.puestos.map((p,i)=>`<section class="q" id="s${i}"><h2>${i+1}. ${esc(p[0])}</h2><p class="sub">${esc(p[1])||'&nbsp;'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="p${i}" id="p${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`).join('');
-$('txtT').textContent=(C.puestos.length+1)+'. '+C.texto;prog()};
+$('txtT').textContent=(C.puestos.length+1)+'. '+C.texto;$('yo2').innerHTML=$('yo').innerHTML;prog()};
+const noSelf=(box,me)=>box.querySelectorAll('input[type=radio]').forEach(i=>{const o=i.value===me;if(o&&i.checked)i.checked=false;i.disabled=o});
 
 const renderRes=R=>{
 const n=R.votos;$('gSum').textContent=n+(n===1?' voto':' votos')+' hasta ahora'+(R.votaron.length?'. Votaron: '+R.votaron.join(', ')+'.':'.');
@@ -122,6 +132,7 @@ document.title=C.titulo;$('title').textContent=C.titulo;$('foot').textContent=C.
 if(!C.abierta){$('go').disabled=true;$('go').textContent='La votación está cerrada'}
 renderVote();route()};
 
+$('yo').addEventListener('change',()=>{noSelf($('qs'),$('yo').value);prog()});
 document.addEventListener('change',e=>{if(C&&e.target.name&&e.target.name[0]==='p'){prog();const i=+e.target.name.slice(1);const nx=$('s'+(i+1));if(nx&&!pick(i+1))setTimeout(()=>nx.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),150)}});
 $('go').addEventListener('click',async()=>{
 const yo=$('yo').value;const falta=C.puestos.map((_,i)=>i).filter(i=>!pick(i));
@@ -130,10 +141,30 @@ if(falta.length){$('err').textContent='Te falta votar en: '+falta.map(i=>i+1).jo
 const resp={};C.puestos.forEach((_,i)=>resp[i]=pick(i));
 $('err').textContent='';$('go').disabled=true;$('go').textContent='Enviando…';
 try{const R=await rpc('premios_votar',{p_encuesta:ENC,p_votante:yo,p_respuestas:resp,p_anecdota:$('txt').value.trim()});
-ls.set('votado_'+ENC,'1');$('go').disabled=false;$('go').textContent='Enviar mi voto';$('intro').textContent='Ya votaste. Gracias.';view('gracias');scrollTo(0,0)}
+ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,yo);$('go').disabled=false;$('go').textContent='Enviar mi voto';$('intro').textContent='Ya votaste. Gracias.';view('gracias');scrollTo(0,0)}
 catch(e){$('go').disabled=false;$('go').textContent='Enviar mi voto';
-$('err').textContent=/ya voto/.test(e.message)?yo+' ya votó. Cada uno vota una sola vez.':/cerrada/.test(e.message)?'La votación está cerrada.':'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}});
+if(/ya voto/.test(e.message)){ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,yo);openNew(yo);return}
+$('err').textContent=/autovoto/.test(e.message)?'No te podés votar a vos mismo.':/cerrada/.test(e.message)?'La votación está cerrada.':'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}});
 $('reload').addEventListener('click',loadRes);$('retry').addEventListener('click',boot);
+
+let MISS=[];
+const openNew=me=>{view('completar');$('intro').textContent='Preguntas nuevas';$('qs2').innerHTML='';$('go2').classList.add('hide');$('err2').textContent=me?'Ya votaste antes. Fijate si te falta algo.':'';if(me){$('yo2').value=me;checkNew()}scrollTo(0,0)};
+const checkNew=async()=>{const me=$('yo2').value;$('qs2').innerHTML='';$('go2').classList.add('hide');if(!me){$('err2').textContent='Elegí tu nombre.';return}
+$('err2').textContent='Buscando…';
+try{const f=await rpc('premios_faltantes',{p_encuesta:ENC,p_votante:me});
+if(f===null){$('err2').textContent='Todavía no votaste. Completá la votación entera.';setTimeout(()=>{$('yo').value=me;noSelf($('qs'),me);view('votar');$('intro').textContent='Tocá un nombre por cada puesto y enviá. Tarda un minuto.'},1200);return}
+MISS=f;if(!f.length){$('err2').textContent='Ya respondiste todo. ¡Gracias!';return}
+$('err2').textContent='';
+$('qs2').innerHTML=f.map(i=>{const p=C.puestos[i];return `<section class="q" id="n${i}"><h2>${esc(p[0])}</h2><p class="sub">${esc(p[1])||'Pregunta nueva'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="n${i}" id="n${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`}).join('');
+noSelf($('qs2'),me);$('go2').classList.remove('hide')}catch(e){$('err2').textContent='No se pudo revisar. Probá de nuevo.'}};
+$('toNew').addEventListener('click',()=>openNew(ls.get('yo_'+ENC)||''));
+$('seguir').addEventListener('click',checkNew);
+$('go2').addEventListener('click',async()=>{const me=$('yo2').value;const resp={};const falta=[];
+MISS.forEach(i=>{const r=document.querySelector(`input[name=n${i}]:checked`);if(r)resp[i]=r.value;else falta.push(i)});
+if(falta.length){$('err2').textContent='Elegí un nombre en cada pregunta.';return}
+$('go2').disabled=true;$('err2').textContent='Enviando…';
+try{await rpc('premios_completar',{p_encuesta:ENC,p_votante:me,p_respuestas:resp});ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,me);$('go2').disabled=false;view('gracias');$('intro').textContent='Ya votaste. Gracias.';scrollTo(0,0)}
+catch(e){$('go2').disabled=false;$('err2').textContent=/autovoto/.test(e.message)?'No te podés votar a vos mismo.':/ya respondido/.test(e.message)?'Esa pregunta ya la habías respondido.':'No se pudo enviar. Probá de nuevo.'}});
 addEventListener('hashchange',route);boot();
 }
 </script>
