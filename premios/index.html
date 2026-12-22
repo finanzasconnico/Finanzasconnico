@@ -53,6 +53,22 @@ button:disabled{opacity:.45}
 .bars div{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px}
 .bars i{display:block;height:8px;border-radius:99px;background:var(--gold)}
 .hide{display:none}
+#show{max-width:820px}
+.stage{text-align:center;padding:12px 0 8px}
+#shN{color:var(--mut);font-weight:600;margin:0}
+#shT{font:900 clamp(30px,8vw,50px)/1.08 Fraunces,Georgia,serif;margin:10px 0 4px}
+#shS{color:var(--mut);margin:0 0 18px;min-height:1.5em}
+.pod{border-radius:18px;padding:16px;margin:12px 0;border:1.5px solid var(--line);background:var(--card);opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s}
+.pod.on{opacity:1;transform:none}
+.pod small{display:block;font-weight:700;color:var(--mut);font-size:15px}
+.pod b{display:block;font:800 clamp(24px,6.5vw,38px)/1.15 Fraunces,Georgia,serif;margin:4px 0}
+.pod.p1{background:var(--gold);border-color:var(--gold);color:#2a0a16}
+.pod.p1 small{color:#5a3a10}
+.pod.p1 b{font-size:clamp(30px,9vw,52px)}
+.shBtns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.shBtns button{margin-top:0}
+#shAn div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;text-align:left;font-size:18px}
+@media(prefers-reduced-motion:reduce){.pod{transition:none}}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
@@ -76,6 +92,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 <main id="resultados" class="hide">
 <p class="sub" id="gSum" style="text-align:center"></p>
 <div class="res" id="gRes"></div>
+<button id="toShow">Modo presentación (3° → 2° → ganador)</button>
 <button class="ghost" id="reload">Actualizar resultados</button>
 </main>
 
@@ -87,6 +104,13 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 <div id="qs2"></div>
 <p class="msg" id="err2"></p>
 <button id="go2" class="hide">Enviar</button>
+</main>
+
+<main id="show" class="hide">
+<div class="stage"><p id="shN"></p><h2 id="shT"></h2><p id="shS"></p></div>
+<div id="shPods"></div><div id="shAn"></div>
+<div class="shBtns"><button class="ghost" id="shPrev">Atrás</button><button id="shNext"></button></div>
+<button class="ghost" id="shExit">Salir del modo presentación</button>
 </main>
 
 <main id="fallo" class="hide"><p class="msg" id="falloMsg" style="text-align:center"></p><button id="retry">Reintentar</button></main>
@@ -102,7 +126,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let C=null;
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'error');return j};
-const view=v=>{['votar','resultados','gracias','completar','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
+const view=v=>{['votar','resultados','gracias','completar','show','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
 const fail=m=>{$('falloMsg').textContent=m;view('fallo')};
 const pick=i=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r?r.value:''};
 const prog=()=>{let n=0;C.puestos.forEach((_,i)=>{const d=!!pick(i);n+=d;$('s'+i).classList.toggle('done',d)});$('fill').style.width=(n/C.puestos.length*100)+'%';$('cnt').textContent=n+' / '+C.puestos.length};
@@ -113,7 +137,8 @@ $('qs').innerHTML=C.puestos.map((p,i)=>`<section class="q" id="s${i}"><h2>${i+1}
 $('txtT').textContent=(C.puestos.length+1)+'. '+C.texto;$('yo2').innerHTML=$('yo').innerHTML;prog()};
 const noSelf=(box,me)=>box.querySelectorAll('input[type=radio]').forEach(i=>{const o=i.value===me;if(o&&i.checked)i.checked=false;i.disabled=o});
 
-const renderRes=R=>{
+let LR=null;
+const renderRes=R=>{LR=R;
 const n=R.votos;$('gSum').textContent=n+(n===1?' voto':' votos')+' hasta ahora'+(R.votaron.length?'. Votaron: '+R.votaron.join(', ')+'.':'.');
 $('gRes').innerHTML=C.puestos.map((p,i)=>{const c=R.conteo[i]||{};const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);const max=top.length?top[0][1]:0;const w=top.filter(e=>e[1]===max).map(e=>e[0]);
 return `<div class="row"><b>${i+1}. ${esc(p[0])}</b><div class="win">${max?(w.length>1?'Empate: ':'Gana: ')+esc(w.join(', ')):'Sin votos'}</div><div class="bars">${top.slice(0,5).map(e=>`<div><i style="width:${e[1]/Math.max(n,1)*60}%"></i>${esc(e[0])} · ${e[1]}</div>`).join('')}</div></div>`}).join('')+
@@ -166,6 +191,31 @@ if(falta.length){$('err2').textContent='Elegí un nombre en cada pregunta.';retu
 $('go2').disabled=true;$('err2').textContent='Enviando…';
 try{await rpc('premios_completar',{p_encuesta:ENC,p_votante:me,p_respuestas:resp});ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,me);$('go2').disabled=false;view('gracias');$('intro').textContent='Ya votaste. Gracias.';scrollTo(0,0)}
 catch(e){$('go2').disabled=false;$('err2').textContent=/autovoto/.test(e.message)?'No te podés votar a vos mismo.':/ya respondido/.test(e.message)?'Esa pregunta ya la habías respondido.':'No se pudo enviar. Probá de nuevo.'}});
+
+// modo presentacion
+let SI=0,SS=0;
+const places=i=>{const c=(LR&&LR.conteo[i])||{};const vals=[...new Set(Object.values(c))].sort((a,b)=>b-a).slice(0,3);
+return vals.map((v,k)=>({pos:k+1,votos:v,nombres:Object.keys(c).filter(n=>c[n]===v).sort()})).reverse()};
+const total=()=>C.puestos.length+1;
+const drawShow=()=>{const last=SI===C.puestos.length;
+$('shN').textContent='Premio '+(SI+1)+' de '+total();
+$('shPrev').disabled=SI===0&&SS===0;
+if(last){$('shT').textContent=C.texto;$('shS').textContent='';$('shPods').innerHTML='';
+const an=LR.anecdotas||[];$('shAn').innerHTML=an.length?an.slice(0,SS).map(x=>`<div>${esc(x)}</div>`).join(''):'<div>No hubo anécdotas.</div>';
+$('shNext').textContent=SS<an.length?'Siguiente anécdota ('+(SS+1)+' de '+an.length+')':'Fin 🏆';$('shNext').disabled=SS>=an.length;return}
+$('shAn').innerHTML='';const p=C.puestos[SI];$('shT').textContent=p[0];$('shS').textContent=p[1]||'';
+const pl=places(SI);
+$('shPods').innerHTML=pl.length?pl.map((x,k)=>`<div class="pod p${x.pos}${k<SS?' on':''}"><small>${x.pos===1?'🏆 Ganador':x.pos+'° puesto'}${x.nombres.length>1?' (empate)':''}</small><b>${esc(x.nombres.join(' y '))}</b><small>${x.votos} ${x.votos===1?'voto':'votos'}</small></div>`).join(''):'<div class="pod on"><b>Sin votos</b></div>';
+const nx=pl[SS];$('shNext').disabled=false;
+$('shNext').textContent=nx?(nx.pos===1?'Revelar ganador':'Revelar '+nx.pos+'° puesto'):'Siguiente premio →'};
+const showNext=()=>{const last=SI===C.puestos.length;
+if(last){SS++;drawShow();return}
+if(SS<places(SI).length)SS++;else{SI++;SS=0;scrollTo(0,0)}drawShow()};
+const showPrev=()=>{if(SS>0)SS--;else if(SI>0){SI--;SS=SI===C.puestos.length?0:places(SI).length}drawShow()};
+$('shNext').addEventListener('click',showNext);$('shPrev').addEventListener('click',showPrev);
+addEventListener('keydown',e=>{if($('show').classList.contains('hide'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!$('shNext').disabled)showNext()}if(e.key==='ArrowLeft')showPrev()});
+$('toShow').addEventListener('click',()=>{if(!LR)return;SI=0;SS=0;view('show');$('intro').textContent='';drawShow();scrollTo(0,0)});
+$('shExit').addEventListener('click',()=>{view('resultados');$('intro').textContent='Resultados (solo vos ves esta página).'});
 addEventListener('hashchange',route);boot();
 }
 </script>
