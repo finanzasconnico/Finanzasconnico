@@ -207,24 +207,26 @@ catch(e){$('go2').disabled=false;$('err2').textContent=/autovoto/.test(e.message
 
 // modo presentacion
 let SI=0,SS=0;
+const ORD=()=>{const o=[];for(let i=1;i<C.puestos.length;i++)o.push(i);o.push('anec');o.push(0);return o};
+const cur=()=>ORD()[SI];
 const places=i=>{const c=(LR&&LR.conteo[i])||{};const vals=[...new Set(Object.values(c))].sort((a,b)=>b-a).slice(0,3);
 return vals.map((v,k)=>({pos:k+1,votos:v,nombres:Object.keys(c).filter(n=>c[n]===v).sort()})).reverse()};
-const total=()=>C.puestos.length+1;
-const drawShow=()=>{const last=SI===C.puestos.length;
+const total=()=>ORD().length;
+const drawShow=()=>{const last=cur()==='anec';
 $('shN').textContent='Premio '+(SI+1)+' de '+total();
 $('shPrev').disabled=SI===0&&SS===0;
 if(last){$('shT').textContent=C.texto;$('shS').textContent='';$('shPods').innerHTML='';
 const an=LR.anecdotas||[];$('shAn').innerHTML=an.length?an.slice(0,SS).map(x=>`<div>${esc(x)}</div>`).join(''):'<div>No hubo anécdotas.</div>';
-$('shNext').textContent=SS<an.length?'Siguiente anécdota ('+(SS+1)+' de '+an.length+')':'Fin 🏆';$('shNext').disabled=SS>=an.length;return}
-$('shAn').innerHTML='';const p=C.puestos[SI];$('shT').textContent=p[0];$('shS').textContent=p[1]||'';
-const pl=places(SI);
+$('shNext').textContent=SS<an.length?'Siguiente anécdota ('+(SS+1)+' de '+an.length+')':'Último premio: '+C.puestos[0][0]+' →';$('shNext').disabled=false;return}
+$('shAn').innerHTML='';const P=cur(),fin=SI===total()-1;const p=C.puestos[P];$('shT').textContent=p[0];$('shS').textContent=p[1]||'';
+const pl=places(P);
 $('shPods').innerHTML=pl.length?pl.map((x,k)=>`<div class="pod p${x.pos}${k<SS?' on':''}"><small>${x.pos===1?'🏆 Ganador':x.pos+'° puesto'}${x.nombres.length>1?' (empate)':''}</small><b>${esc(x.nombres.join(' y '))}</b><small>${x.votos} ${x.votos===1?'voto':'votos'}</small></div>`).join(''):'<div class="pod on"><b>Sin votos</b></div>';
 const nx=pl[SS];$('shNext').disabled=false;
-$('shNext').textContent=nx?(nx.pos===1?'Revelar ganador':'Revelar '+nx.pos+'° puesto'):'Siguiente premio →'};
-const showNext=()=>{const last=SI===C.puestos.length;
-if(last){SS++;drawShow();return}
-if(SS<places(SI).length)SS++;else{SI++;SS=0;scrollTo(0,0)}drawShow()};
-const showPrev=()=>{if(SS>0)SS--;else if(SI>0){SI--;SS=SI===C.puestos.length?0:places(SI).length}drawShow()};
+$('shNext').textContent=nx?(nx.pos===1?'Revelar ganador':'Revelar '+nx.pos+'° puesto'):(fin?'Fin 🏆':'Siguiente premio →');$('shNext').disabled=!nx&&fin};
+const showNext=()=>{const P=cur(),an=(LR.anecdotas||[]).length;
+if(P==='anec'){if(SS<an)SS++;else{SI++;SS=0;scrollTo(0,0)}drawShow();return}
+if(SS<places(P).length)SS++;else if(SI<total()-1){SI++;SS=0;scrollTo(0,0)}drawShow()};
+const showPrev=()=>{if(SS>0)SS--;else if(SI>0){SI--;const P=cur();SS=P==='anec'?(LR.anecdotas||[]).length:places(P).length}drawShow()};
 $('shNext').addEventListener('click',showNext);$('shPrev').addEventListener('click',showPrev);
 addEventListener('keydown',e=>{if($('show').classList.contains('hide'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!$('shNext').disabled)showNext()}if(e.key==='ArrowLeft')showPrev()});
 $('toShow').addEventListener('click',()=>{if(!LR)return;SI=0;SS=0;view('show');$('intro').textContent='';drawShow();scrollTo(0,0)});
