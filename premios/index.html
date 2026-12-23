@@ -112,6 +112,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 <div class="stage"><p id="shN"></p><h2 id="shT"></h2><p id="shS"></p></div>
 <div id="shPods"></div><div id="shAn"></div>
 <div class="shBtns"><button class="ghost" id="shPrev">Atrás</button><button id="shNext"></button></div>
+<button class="ghost" id="shSkip">Saltar directo al Premio Cocón 🏆</button>
 <button class="ghost" id="shExit">Salir del modo presentación</button>
 </main>
 
@@ -214,7 +215,7 @@ const cur=()=>ORD()[SI];
 const places=i=>{const c=(LR&&LR.conteo[i])||{};const vals=[...new Set(Object.values(c))].sort((a,b)=>b-a).slice(0,3);
 return vals.map((v,k)=>({pos:k+1,votos:v,nombres:Object.keys(c).filter(n=>c[n]===v).sort()})).reverse()};
 const total=()=>ORD().length;
-const drawShow=()=>{const last=cur()==='anec';
+const drawShow=()=>{$('shSkip').classList.toggle('hide',SI===total()-1);const last=cur()==='anec';
 $('shN').textContent='Premio '+(SI+1)+' de '+total();
 $('shPrev').disabled=SI===0&&SS===0;
 if(last){$('shT').textContent=C.texto;$('shS').textContent='';$('shPods').innerHTML='';
@@ -229,7 +230,7 @@ const showNext=()=>{const P=cur(),an=(LR.anecdotas||[]).length;
 if(P==='anec'){if(SS<an)SS++;else{SI++;SS=0;scrollTo(0,0)}drawShow();return}
 if(SS<places(P).length)SS++;else if(SI<total()-1){SI++;SS=0;scrollTo(0,0)}drawShow()};
 const showPrev=()=>{if(SS>0)SS--;else if(SI>0){SI--;const P=cur();SS=P==='anec'?(LR.anecdotas||[]).length:places(P).length}drawShow()};
-$('shNext').addEventListener('click',showNext);$('shPrev').addEventListener('click',showPrev);
+$('shNext').addEventListener('click',showNext);$('shSkip').addEventListener('click',()=>{SI=total()-1;SS=0;drawShow();scrollTo(0,0)});$('shPrev').addEventListener('click',showPrev);
 addEventListener('keydown',e=>{if($('show').classList.contains('hide'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!$('shNext').disabled)showNext()}if(e.key==='ArrowLeft')showPrev()});
 $('toShow').addEventListener('click',()=>{if(!LR)return;SI=0;SS=0;view('show');$('intro').textContent='';drawShow();scrollTo(0,0)});
 $('shExit').addEventListener('click',()=>{view('resultados');$('intro').textContent='Resultados (solo vos ves esta página).'});
