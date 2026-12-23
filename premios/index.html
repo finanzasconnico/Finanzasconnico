@@ -69,6 +69,7 @@ button:disabled{opacity:.45}
 .shBtns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .shBtns button{margin-top:0}
 #shAn div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;text-align:left;font-size:18px}
+.faces{display:flex;gap:8px;margin:8px 0 2px}.face{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}.p1 .face{width:120px;height:120px;border-color:#fff}.p1 .faces{justify-content:center}
 @media(prefers-reduced-motion:reduce){.pod{transition:none}}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
@@ -141,6 +142,9 @@ $('txtT').textContent=(C.puestos.length+1)+'. '+C.texto;$('yo2').innerHTML=$('yo
 const noSelf=(box,me)=>box.querySelectorAll('input[type=radio]').forEach(i=>{const o=i.value===me;if(o&&i.checked)i.checked=false;i.disabled=o});
 
 let LR=null;
+let FOTOS={};
+const loadFotos=async()=>{try{const b=new Uint8Array(await (await fetch('f.bin?'+Date.now())).arrayBuffer());const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(ADMIN),'PBKDF2',false,['deriveKey']);const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);FOTOS=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28))))}catch(e){FOTOS={}}};
+const faces=ns=>{const f=ns.filter(n=>FOTOS[n]);return f.length?`<div class="faces">${f.map(n=>`<img class="face" src="${FOTOS[n]}" alt="">`).join('')}</div>`:''};
 const renderRes=R=>{LR=R;
 const n=R.votos;$('gSum').textContent=n+(n===1?' voto':' votos')+' hasta ahora'+(R.votaron.length?'. Votaron: '+R.votaron.join(', ')+'.':'.');
 $('gRes').innerHTML=C.puestos.map((p,i)=>{const c=R.conteo[i]||{};const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);const max=top.length?top[0][1]:0;const w=top.filter(e=>e[1]===max).map(e=>e[0]);
@@ -150,7 +154,7 @@ return `<div class="row"><b>${i+1}. ${esc(p[0])}</b><div class="win">${max?(w.le
 const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{renderRes(await rpc('premios_resultados_admin',{p_encuesta:ENC,p_clave:ADMIN}))}catch(e){$('gSum').textContent=/clave/.test(e.message)?'Este link de resultados no es válido.':'No se pudieron cargar los resultados. Tocá Actualizar.'}};
 
 const route=()=>{if(!C)return;
-if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');loadRes();return}
+if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');loadRes();loadFotos();return}
 if(location.hash==='#nuevas'){openNew(ls.get('yo_'+ENC)||'');return}
 const g=ls.get('votado_'+ENC),me=ls.get('yo_'+ENC);$('intro').textContent=g?'Ya votaste. Gracias.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';view(g?'gracias':'votar');
 if(g&&me)pending(me).then(x=>{if(x)openNew(me)})};
@@ -223,7 +227,7 @@ const an=LR.anecdotas||[];$('shAn').innerHTML=an.length?an.slice(0,SS).map(x=>`<
 $('shNext').textContent=SS<an.length?'Siguiente anécdota ('+(SS+1)+' de '+an.length+')':'Último premio: '+C.puestos[0][0]+' →';$('shNext').disabled=false;return}
 $('shAn').innerHTML='';const P=cur(),fin=SI===total()-1;const p=C.puestos[P];$('shT').textContent=p[0];$('shS').textContent=p[1]||'';
 const pl=places(P);
-$('shPods').innerHTML=pl.length?pl.map((x,k)=>`<div class="pod p${x.pos}${k<SS?' on':''}"><small>${x.pos===1?'🏆 Ganador':x.pos+'° puesto'}${x.nombres.length>1?' (empate)':''}</small><b>${esc(x.nombres.join(' y '))}</b><small>${x.votos} ${x.votos===1?'voto':'votos'}</small></div>`).join(''):'<div class="pod on"><b>Sin votos</b></div>';
+$('shPods').innerHTML=pl.length?pl.map((x,k)=>`<div class="pod p${x.pos}${k<SS?' on':''}"><small>${x.pos===1?'🏆 Ganador':x.pos+'° puesto'}${x.nombres.length>1?' (empate)':''}</small>${faces(x.nombres)}<b>${esc(x.nombres.join(' y '))}</b><small>${x.votos} ${x.votos===1?'voto':'votos'}</small></div>`).join(''):'<div class="pod on"><b>Sin votos</b></div>';
 const nx=pl[SS];$('shNext').disabled=false;
 $('shNext').textContent=nx?(nx.pos===1?'Revelar ganador':'Revelar '+nx.pos+'° puesto'):(fin?'Fin 🏆':'Siguiente premio →');$('shNext').disabled=!nx&&fin};
 const showNext=()=>{const P=cur(),an=(LR.anecdotas||[]).length;
