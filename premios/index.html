@@ -173,23 +173,26 @@ if(/ya voto/.test(e.message)){ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,yo);ope
 $('err').textContent=/autovoto/.test(e.message)?'No te podés votar a vos mismo.':/cerrada/.test(e.message)?'La votación está cerrada.':'No se pudo enviar. Revisá tu conexión y probá de nuevo.'}});
 $('reload').addEventListener('click',loadRes);$('retry').addEventListener('click',boot);
 
-let MISS=[];
+let MISS=[],ANEC=false;
 const openNew=me=>{view('completar');$('intro').textContent='Preguntas nuevas';$('qs2').innerHTML='';$('go2').classList.add('hide');$('err2').textContent=me?'Ya votaste antes. Fijate si te falta algo.':'';if(me){$('yo2').value=me;checkNew()}scrollTo(0,0)};
 const checkNew=async()=>{const me=$('yo2').value;$('qs2').innerHTML='';$('go2').classList.add('hide');if(!me){$('err2').textContent='Elegí tu nombre.';return}
 $('err2').textContent='Buscando…';
 try{const f=await rpc('premios_faltantes',{p_encuesta:ENC,p_votante:me});
 if(f===null){$('err2').textContent='Todavía no votaste. Completá la votación entera.';setTimeout(()=>{$('yo').value=me;noSelf($('qs'),me);view('votar');$('intro').textContent='Tocá un nombre por cada puesto y enviá. Tarda un minuto.'},1200);return}
-MISS=f;if(!f.length){$('err2').textContent='Ya respondiste todo. ¡Gracias!';return}
+MISS=f;let FA=false;try{FA=await rpc('premios_falta_anecdota',{p_encuesta:ENC,p_votante:me})}catch(e){}
+ANEC=FA;if(!f.length&&!FA){$('err2').textContent='Ya respondiste todo. ¡Gracias!';return}
 $('err2').textContent='';
-$('qs2').innerHTML=f.map(i=>{const p=C.puestos[i];return `<section class="q" id="n${i}"><h2>${esc(p[0])}</h2><p class="sub">${esc(p[1])||'Pregunta nueva'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="n${i}" id="n${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`}).join('');
+$('qs2').innerHTML=f.map(i=>{const p=C.puestos[i];return `<section class="q" id="n${i}"><h2>${esc(p[0])}</h2><p class="sub">${esc(p[1])||'Pregunta nueva'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="n${i}" id="n${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`}).join('')+(FA?`<section class="q"><h2>${esc(C.texto)}</h2><p class="sub">Todavía no contaste ninguna. Contala corta.</p><textarea id="txt2" maxlength="500"></textarea></section>`:'');
 noSelf($('qs2'),me);$('go2').classList.remove('hide')}catch(e){$('err2').textContent='No se pudo revisar. Probá de nuevo.'}};
 $('toNew').addEventListener('click',()=>openNew(ls.get('yo_'+ENC)||''));
 $('seguir').addEventListener('click',checkNew);
 $('go2').addEventListener('click',async()=>{const me=$('yo2').value;const resp={};const falta=[];
 MISS.forEach(i=>{const r=document.querySelector(`input[name=n${i}]:checked`);if(r)resp[i]=r.value;else falta.push(i)});
 if(falta.length){$('err2').textContent='Elegí un nombre en cada pregunta.';return}
+const an=ANEC&&$('txt2')?$('txt2').value.trim():'';
+if(!MISS.length&&!an){$('err2').textContent='Escribí tu anécdota.';return}
 $('go2').disabled=true;$('err2').textContent='Enviando…';
-try{await rpc('premios_completar',{p_encuesta:ENC,p_votante:me,p_respuestas:resp});ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,me);$('go2').disabled=false;view('gracias');$('intro').textContent='Ya votaste. Gracias.';scrollTo(0,0)}
+try{if(MISS.length)await rpc('premios_completar',{p_encuesta:ENC,p_votante:me,p_respuestas:resp});if(an)await rpc('premios_agregar_anecdota',{p_encuesta:ENC,p_votante:me,p_anecdota:an});ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,me);$('go2').disabled=false;view('gracias');$('intro').textContent='Ya votaste. Gracias.';scrollTo(0,0)}
 catch(e){$('go2').disabled=false;$('err2').textContent=/autovoto/.test(e.message)?'No te podés votar a vos mismo.':/ya respondido/.test(e.message)?'Esa pregunta ya la habías respondido.':'No se pudo enviar. Probá de nuevo.'}});
 
 // modo presentacion
