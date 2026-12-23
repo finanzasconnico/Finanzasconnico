@@ -36,7 +36,8 @@ h2{font:700 21px/1.2 Fraunces,Georgia,serif;margin:0}
 .chips input:disabled+span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
 select,textarea,input[type=text]{width:100%;font:16px Figtree,system-ui,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-textarea{min-height:90px}
+textarea{min-height:140px;resize:vertical}
+#gRes .row div,#shAn div,#miVoto div{white-space:pre-wrap;overflow-wrap:anywhere}
 button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--wine);color:#fff;font:700 18px Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none;margin-top:10px}
 .btn.wa{background:#1f9d55}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:16px}
@@ -84,7 +85,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
 <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="cnt"></span></div>
 <section class="q"><h2>¿Quién sos?</h2><p class="sub">Cada uno vota una sola vez.</p><select id="yo"><option value="">Elegí tu nombre</option></select></section>
 <div id="qs"></div>
-<section class="q"><h2 id="txtT"></h2><p class="sub">Opcional. Contala corta.</p><textarea id="txt" maxlength="500"></textarea></section>
+<section class="q"><h2 id="txtT"></h2><p class="sub">Opcional. Escribí lo que quieras, sin límite.</p><textarea id="txt"></textarea></section>
 <p class="msg" id="err"></p>
 <button id="go">Enviar mi voto</button>
 </main>
@@ -191,7 +192,7 @@ if(f===null){$('err2').textContent='Todavía no votaste. Completá la votación 
 MISS=f;let FA=false;try{FA=await rpc('premios_falta_anecdota',{p_encuesta:ENC,p_votante:me})}catch(e){}
 ANEC=FA;if(!f.length&&!FA){$('err2').textContent='Ya respondiste todo. ¡Gracias!';return}
 $('err2').textContent='';
-$('qs2').innerHTML=f.map(i=>{const p=C.puestos[i];return `<section class="q" id="n${i}"><h2>${esc(p[0])}</h2><p class="sub">${esc(p[1])||'Pregunta nueva'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="n${i}" id="n${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`}).join('')+(FA?`<section class="q"><h2>${esc(C.texto)}</h2><p class="sub">Todavía no contaste ninguna. Contala corta.</p><textarea id="txt2" maxlength="500"></textarea></section>`:'');
+$('qs2').innerHTML=f.map(i=>{const p=C.puestos[i];return `<section class="q" id="n${i}"><h2>${esc(p[0])}</h2><p class="sub">${esc(p[1])||'Pregunta nueva'}</p><div class="chips">${C.amigos.map((a,j)=>`<label><input type="radio" name="n${i}" id="n${i}_${j}" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}</div></section>`}).join('')+(FA?`<section class="q"><h2>${esc(C.texto)}</h2><p class="sub">Todavía no contaste ninguna. Escribí lo que quieras, sin límite.</p><textarea id="txt2"></textarea></section>`:'');
 noSelf($('qs2'),me);$('go2').classList.remove('hide')}catch(e){$('err2').textContent='No se pudo revisar. Probá de nuevo.'}};
 $('toNew').addEventListener('click',()=>openNew(ls.get('yo_'+ENC)||''));
 $('seguir').addEventListener('click',checkNew);
