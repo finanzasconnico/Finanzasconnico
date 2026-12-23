@@ -66,7 +66,14 @@ button:disabled{opacity:.45}
 .pod.p1{background:var(--gold);border-color:var(--gold);color:#2a0a16}
 .pod.p1 small{color:#5a3a10}
 .pod.p1 b{font-size:clamp(30px,9vw,52px)}
-.shBtns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.shBtns{display:grid;grid-template-columns:1fr 2fr;gap:10px;position:sticky;bottom:0;z-index:5;background:var(--bg,#fff8f0);padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 16px rgba(0,0,0,.06)}
+body.showing header{display:none}
+body.showing .pod{margin:8px 0;padding:10px 14px;scroll-margin-bottom:110px}
+body.showing .pod:not(.p1) .face{width:50px;height:50px}
+body.showing .pod:not(.p1) .faces{margin:4px 0 0}
+body.showing .pod:not(.p1) b{font-size:clamp(22px,6vw,32px)}
+body.showing #shT{margin-top:4px}
+#show .stage,#shPods{cursor:pointer}
 .shBtns button{margin-top:0}
 #shAn div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;text-align:left;font-size:18px}
 .faces{display:flex;gap:8px;margin:8px 0 2px}.face{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}.p1 .face{width:120px;height:120px;border-color:#fff}.p1 .faces{justify-content:center}
@@ -130,7 +137,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let C=null;
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'error');return j};
-const view=v=>{if(v==='gracias'&&typeof showMine==='function')showMine();['votar','resultados','gracias','completar','show','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
+const view=v=>{document.body.classList.toggle('showing',v==='show');if(v==='gracias'&&typeof showMine==='function')showMine();['votar','resultados','gracias','completar','show','fallo'].forEach(x=>$(x).classList.toggle('hide',x!==v))};
 const fail=m=>{$('falloMsg').textContent=m;view('fallo')};
 const pick=i=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r?r.value:''};
 const prog=()=>{let n=0;C.puestos.forEach((_,i)=>{const d=!!pick(i);n+=d;$('s'+i).classList.toggle('done',d)});$('fill').style.width=(n/C.puestos.length*100)+'%';$('cnt').textContent=n+' / '+C.puestos.length};
@@ -230,11 +237,11 @@ const pl=places(P);
 $('shPods').innerHTML=pl.length?pl.map((x,k)=>`<div class="pod p${x.pos}${k<SS?' on':''}"><small>${x.pos===1?'🏆 Ganador':x.pos+'° puesto'}${x.nombres.length>1?' (empate)':''}</small>${faces(x.nombres)}<b>${esc(x.nombres.join(' y '))}</b><small>${x.votos} ${x.votos===1?'voto':'votos'}</small></div>`).join(''):'<div class="pod on"><b>Sin votos</b></div>';
 const nx=pl[SS];$('shNext').disabled=false;
 $('shNext').textContent=nx?(nx.pos===1?'Revelar ganador':'Revelar '+nx.pos+'° puesto'):(fin?'Fin 🏆':'Siguiente premio →');$('shNext').disabled=!nx&&fin};
-const showNext=()=>{const P=cur(),an=(LR.anecdotas||[]).length;
+const showNext=()=>{setTimeout(()=>{const o=document.querySelector('.pod.on:last-of-type, .pod.on');const ons=document.querySelectorAll('.pod.on');if(ons.length)ons[ons.length-1].scrollIntoView({block:'nearest',behavior:'smooth'})},60);const P=cur(),an=(LR.anecdotas||[]).length;
 if(P==='anec'){if(SS<an)SS++;else{SI++;SS=0;scrollTo(0,0)}drawShow();return}
 if(SS<places(P).length)SS++;else if(SI<total()-1){SI++;SS=0;scrollTo(0,0)}drawShow()};
 const showPrev=()=>{if(SS>0)SS--;else if(SI>0){SI--;const P=cur();SS=P==='anec'?(LR.anecdotas||[]).length:places(P).length}drawShow()};
-$('shNext').addEventListener('click',showNext);$('shSkip').addEventListener('click',()=>{SI=total()-1;SS=0;drawShow();scrollTo(0,0)});$('shPrev').addEventListener('click',showPrev);
+$('shNext').addEventListener('click',showNext);['shPods','shAn'].forEach(id=>$(id).addEventListener('click',()=>{if(!$('shNext').disabled)showNext()}));document.querySelector('#show .stage').addEventListener('click',()=>{if(!$('shNext').disabled)showNext()});$('shSkip').addEventListener('click',()=>{SI=total()-1;SS=0;drawShow();scrollTo(0,0)});$('shPrev').addEventListener('click',showPrev);
 addEventListener('keydown',e=>{if($('show').classList.contains('hide'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!$('shNext').disabled)showNext()}if(e.key==='ArrowLeft')showPrev()});
 $('toShow').addEventListener('click',()=>{if(!LR)return;SI=0;SS=0;view('show');$('intro').textContent='';drawShow();scrollTo(0,0)});
 $('shExit').addEventListener('click',()=>{view('resultados');$('intro').textContent='Resultados (solo vos ves esta página).'});
