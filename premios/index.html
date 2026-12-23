@@ -154,7 +154,7 @@ return `<div class="row"><b>${i+1}. ${esc(p[0])}</b><div class="win">${max?(w.le
 const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{renderRes(await rpc('premios_resultados_admin',{p_encuesta:ENC,p_clave:ADMIN}))}catch(e){$('gSum').textContent=/clave/.test(e.message)?'Este link de resultados no es válido.':'No se pudieron cargar los resultados. Tocá Actualizar.'}};
 
 const route=()=>{if(!C)return;
-if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');loadRes();loadFotos();return}
+if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');Promise.all([loadRes(),loadFotos()]).then(()=>{if(/show/.test(location.hash)&&LR)$('toShow').click()});return}
 if(location.hash==='#nuevas'){openNew(ls.get('yo_'+ENC)||'');return}
 const g=ls.get('votado_'+ENC),me=ls.get('yo_'+ENC);$('intro').textContent=g?'Ya votaste. Gracias.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';view(g?'gracias':'votar');
 if(g&&me)pending(me).then(x=>{if(x)openNew(me)})};
