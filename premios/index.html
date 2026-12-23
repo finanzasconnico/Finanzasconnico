@@ -151,7 +151,9 @@ const loadRes=async()=>{$('gSum').textContent='Cargando resultados…';try{rende
 const route=()=>{if(!C)return;
 if(ADMIN){$('intro').textContent='Resultados (solo vos ves esta página).';view('resultados');loadRes();return}
 if(location.hash==='#nuevas'){openNew(ls.get('yo_'+ENC)||'');return}
-const g=ls.get('votado_'+ENC);$('intro').textContent=g?'Ya votaste. Gracias.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';view(g?'gracias':'votar')};
+const g=ls.get('votado_'+ENC),me=ls.get('yo_'+ENC);$('intro').textContent=g?'Ya votaste. Gracias.':'Tocá un nombre por cada puesto y enviá. Tarda un minuto.';view(g?'gracias':'votar');
+if(g&&me)pending(me).then(x=>{if(x)openNew(me)})};
+const pending=async me=>{try{const f=await rpc('premios_faltantes',{p_encuesta:ENC,p_votante:me});if(f===null)return null;if(f.length)return true;return await rpc('premios_falta_anecdota',{p_encuesta:ENC,p_votante:me})?true:'listo'}catch(e){return null}};
 
 const boot=async()=>{$('intro').textContent='Cargando…';
 try{const r=await fetch(SB+'/rest/v1/premios_config?id=eq.'+encodeURIComponent(ENC)+'&select=*',{headers:H});const j=await r.json();if(!r.ok||!j.length)throw 0;C=j[0]}
@@ -160,7 +162,7 @@ document.title=C.titulo;$('title').textContent=C.titulo;$('foot').textContent=C.
 if(!C.abierta){$('go').disabled=true;$('go').textContent='La votación está cerrada'}
 renderVote();route()};
 
-$('yo').addEventListener('change',()=>{noSelf($('qs'),$('yo').value);prog()});
+$('yo').addEventListener('change',async()=>{const me=$('yo').value;noSelf($('qs'),me);prog();if(!me)return;const x=await pending(me);if(x&&$('yo').value===me){ls.set('votado_'+ENC,'1');ls.set('yo_'+ENC,me);openNew(me)}});
 document.addEventListener('change',e=>{if(C&&e.target.name&&e.target.name[0]==='p'){prog();const i=+e.target.name.slice(1);const nx=$('s'+(i+1));if(nx&&!pick(i+1))setTimeout(()=>nx.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),150)}});
 $('go').addEventListener('click',async()=>{
 const yo=$('yo').value;const falta=C.puestos.map((_,i)=>i).filter(i=>!pick(i));
